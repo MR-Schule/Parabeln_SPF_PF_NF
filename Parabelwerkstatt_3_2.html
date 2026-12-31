@@ -1,0 +1,519 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parabelwerkstatt | Mathewerkstatt</title><style>
+:root{--ink:#282137;--accent:#bd246f;--accent-dark:#971852;--canvas:#f4f4f0;--tint:#ffedf6;--line:#e8deea}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font-family:system-ui,sans-serif}header{padding:23px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:15px}header>span,.eyebrow{font-size:11px;letter-spacing:2px;font-weight:700}.brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);font-weight:800}.brand span{font-size:20px}.brand .brand-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;font-size:25px;line-height:1}main{max-width:1240px;margin:auto;padding:0 35px}.intro{padding:48px 0 35px;position:relative}.eyebrow{color:var(--accent)}h1{font-size:clamp(35px,5vw,60px);letter-spacing:-2.5px;line-height:1.07;margin:16px 0}p{line-height:1.65;color:#5e5268}.formula{position:absolute;right:2%;top:90px;background:var(--tint);transform:rotate(-4deg);padding:28px;border-radius:22px;font-size:27px;font-family:Georgia,serif}.layout{display:grid;grid-template-columns:260px 1fr;gap:26px}aside{padding:20px 0}aside h2{font-size:14px;margin:0 0 18px}nav{display:grid;gap:8px}button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:12px 17px;background:white;color:var(--ink)}button:hover{background:var(--tint)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent-dark);outline-offset:3px}nav button{text-align:left;background:transparent;border-color:transparent}nav button.active{background:var(--accent);color:white}.workspace{background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;min-height:485px;box-shadow:0 10px 32px #3d16450a}.topline{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.3px;color:#6a4b64}.workspace h2{font-size:27px;letter-spacing:-.7px;margin-bottom:4px}.progress{margin:25px 12px;font-size:14px}.progress small{display:block;font-size:11px;line-height:1.5}progress{width:100%;accent-color:var(--accent);height:7px;margin:12px 0}.text{border:0;background:transparent;padding:15px 0;font-size:12px;text-decoration:underline}.question{font-size:21px;margin:20px 0}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choices button{text-align:left}.fields{display:flex;gap:14px;flex-wrap:wrap}label{display:grid;gap:7px;font-size:14px}input[type=text]{width:100px;padding:12px;border:1px solid #9c8ba4;border-radius:8px;font:inherit}input[type=range]{width:100%;accent-color:var(--accent)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.primary{background:var(--accent);color:white}.primary:hover,nav button.active:hover{background:var(--accent-dark)}.feedback{padding:14px;border-radius:10px;background:#edf2e8;margin-top:15px;line-height:1.6}.feedback.bad{background:#fff0e4}.graph{width:100%;max-height:340px;display:block;background:#fdfbfe;border:1px solid var(--line);border-radius:12px;margin:15px 0}.lab{display:grid;grid-template-columns:1fr 180px;gap:22px}.lab label{margin:13px 0}.equation{font-family:Georgia,serif;font-size:26px;margin:20px 0}.note{font-size:13px}footer{padding:30px 0;font-size:11px;color:#65576d} @media(max-width:760px){main{padding:0 18px}header>span,.formula{display:none}.intro{padding-top:30px}.layout{grid-template-columns:1fr;gap:10px}aside{padding:0}nav{display:flex;overflow-x:auto}nav button{white-space:nowrap}.progress{margin:12px}.progress small,.progress .text,aside h2{display:none}.workspace{padding:20px}.lab{grid-template-columns:1fr}.choices{grid-template-columns:1fr}h1{letter-spacing:-1.5px}}
+
+.blanks{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:20px 15px;background:#f8f5fa;border-radius:12px}.blanks input[type=text]{width:70px;font-family:system-ui,sans-serif;font-size:20px;text-align:center}.blanks select{font:inherit;font-size:22px;border:1px solid #9c8ba4;border-radius:8px;padding:9px;background:white;color:var(--ink)}select:focus-visible{outline:3px solid var(--accent-dark);outline-offset:3px}.mission{padding:18px;background:var(--tint);border-left:4px solid var(--accent);border-radius:10px;margin-top:20px}.mission p{margin-bottom:0;color:var(--ink)}
+
+.value-table{border-collapse:collapse;width:100%;margin:20px 0}.value-table th,.value-table td{padding:14px;text-align:center;border:1px solid #a9b9aa}.value-table th{background:#f8f5fa}.value-table input[type=text]{width:80px;text-align:center}.vertex{width:max-content;max-width:100%;gap:12px}.lab .graph{max-height:none;width:100%;aspect-ratio:4/3}.lab{grid-template-columns:minmax(0,1fr) 180px}@media(max-width:760px){.lab{grid-template-columns:1fr}.value-table th,.value-table td{padding:8px}.value-table input[type=text]{width:60px}}
+
+/* Responsive layout and touch controls. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.layout{grid-template-columns:260px minmax(0,1fr)}
+.layout>*,.workspace,#content,.lab>*,aside,nav{min-width:0}
+.mobile-station{display:none}
+.equation-product,.equation-bracket,.equation-tail{display:inline-flex;align-items:center;gap:10px;flex:none}
+button,input,select{touch-action:manipulation}
+.slider-controls{display:flex;align-items:center;gap:10px;min-width:0}
+.slider-controls button{flex:0 0 44px;min-height:44px;padding:4px;font-size:23px}
+.slider-controls input{min-width:0;flex:1;height:44px;margin:0}
+.graph{height:auto}
+select,input[type=text]{font-size:16px}
+@media(max-width:1000px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ aside{padding:0}.mobile-station{display:block}
+ nav{display:none}.progress{margin:12px 0}.progress small,.progress .text,aside h2{display:none}
+ .progress progress{margin:6px 0}.formula{display:none}.intro{padding:24px 0 18px}
+ h1{font-size:40px;letter-spacing:-1.5px;margin:12px 0}.intro p{margin:10px 0}
+ .workspace{min-height:0}
+}
+@media(max-width:600px){
+ header{padding:14px 16px}header>span{display:none}main{padding:0 12px}
+ .brand span{font-size:18px}.intro .eyebrow{font-size:10px;letter-spacing:1px}
+ h1{font-size:32px;letter-spacing:-1px}.intro p{font-size:14px;line-height:1.5}
+ .layout{gap:8px}.workspace{padding:16px 12px;border-radius:16px}
+ .workspace h2{font-size:24px;line-height:1.2}.topline{font-size:10px;letter-spacing:.5px;gap:8px;flex-wrap:wrap}
+ .workspace p{font-size:15px;line-height:1.55}.question{font-size:18px;line-height:1.55;margin:16px 0}
+ .choices{grid-template-columns:minmax(0,1fr)}button{min-height:46px}
+ .choices button{white-space:normal;overflow-wrap:anywhere}
+ .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .actions button{font-size:14px;padding:10px 8px;white-space:normal}
+ .blanks{padding:12px 8px;gap:9px;font-size:22px;line-height:1.5}
+ .blanks .equation-name{flex-basis:100%}
+ .equation-product,.equation-bracket,.equation-tail{gap:5px}
+ .blanks input[type=text]{width:50px;min-width:0;min-height:46px;padding:7px 3px;font-size:18px}
+ .blanks select{width:46px;min-width:0;min-height:46px;padding:5px 1px;font-size:19px}
+ .vertex{gap:8px}.vertex input[type=text]{width:64px}
+ .value-table{table-layout:fixed;font-size:16px}.value-table th,.value-table td{padding:6px 3px}
+ .value-table input[type=text]{width:100%;min-width:0;min-height:46px;padding:7px 2px;font-size:17px}
+ .lab{grid-template-columns:minmax(0,1fr);gap:4px}.lab .equation{font-size:23px;margin:16px 0 8px}
+ .lab .graph{width:100%;max-height:none;aspect-ratio:4/3;margin:8px 0}
+ .graph text{font-size:20px}.graph text:last-child,.graph text:nth-last-child(2){font-size:22px}
+ .lab label{margin:8px 0;font-size:15px}.slider-controls{gap:12px}
+ .mission{padding:12px;margin-top:16px}.mission .eyebrow{font-size:10px;letter-spacing:.8px}
+ .feedback{font-size:15px;padding:12px;overflow-wrap:anywhere}
+ footer{padding:22px 0;font-size:11px;line-height:1.6}
+}
+
+
+:root{--marker-x:#ffe666;--marker-y:#a8ed9c;--marker-factor:#ffadd6}
+mark[data-coordinate]{color:inherit;padding:0 .16em;border-radius:.16em}
+[data-coordinate="x"]{--coordinate-color:var(--marker-x)}
+[data-coordinate="y"]{--coordinate-color:var(--marker-y)}
+[data-coordinate="factor"]{--coordinate-color:var(--marker-factor)}
+mark[data-coordinate], #content input[data-coordinate]{background:linear-gradient(transparent 24%,var(--coordinate-color) 24% 93%,transparent 93%)}
+#content input[data-coordinate]{background-color:#fff}
+
+.station-check{color:#20864a;margin-inline-start:.35em;font-size:1.22em;line-height:1;font-weight:800}
+nav button.active .station-check{color:#cbffd7}
+.station-hint:has(#station-hint:not(:empty)){margin-top:14px;padding:12px 14px;border-radius:10px;background:#eef7ef;color:#185c33}
+
+nav button[data-mode]{font-size:1.0625rem}
+#next-station{margin-top:10px;text-align:left}
+@media(max-width:1000px){
+ .mobile-station-label{display:block;margin-bottom:7px;font-size:.875rem;font-weight:650}
+ .mobile-station summary{position:relative;display:block;list-style:none;cursor:pointer;min-height:48px;padding:12px;padding-inline-end:38px;border:1px solid var(--line);border-radius:10px;background:white;font-size:1.0625rem}
+ .mobile-station summary::-webkit-details-marker{display:none}
+ .mobile-station summary::after{content:"";position:absolute;inset-inline-end:15px;top:50%;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+ #mobile-current{display:inline;font-weight:700}
+ #mobile-nav{display:grid;gap:4px;padding:6px 0}
+ #mobile-nav button{white-space:normal}
+}
+
+.formula{top:54px}
+.feedback:empty{display:none}
+.graph text{font:14px system-ui,sans-serif;fill:var(--ink)}
+.plot-hit{cursor:pointer}
+.plot-hit:focus{outline:none;stroke:var(--accent-dark);stroke-width:3}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.9rem}
+.legend span{border-bottom:3px solid var(--curve)}
+.choices button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+.progress .text{display:block}
+@media(max-width:1000px){.progress .text{padding:5px 0;min-height:0}}
+.fraction{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:stretch;text-align:center;line-height:1.05;margin:.1em .08em;white-space:nowrap}
+.fraction>span{padding:.07em .18em}
+.fraction>span:first-child{border-bottom:1px solid currentColor}
+.excluded{display:inline-block;vertical-align:-.15em;white-space:nowrap}
+.asym-y{color:#984708}.asym-x{color:#ad195f}
+.choices button{text-align:left}
+.graph .curve-label{font-weight:750;font-size:17px;paint-order:stroke;stroke:#fdfbfe;stroke-width:4px;stroke-linejoin:round}
+
+[hidden]{display:none!important}
+summary:focus-visible{outline:3px solid var(--accent-dark);outline-offset:3px}
+.choices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.station-check{color:#48a963;text-shadow:0 0 .4px currentColor}
+#next-station{background:var(--accent);color:white}
+#next-station:hover{background:var(--accent-dark)}
+.math{font-family:Georgia,"Times New Roman",serif;font-size:1.12em}
+.math-line{display:block;margin:.35em 0}
+.vec{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.08;padding:.1em .44em;margin:.04em .13em;border-inline:1.25px solid;border-radius:.42em / 50%}
+.sym{position:relative;display:inline-block;padding-top:.22em}
+.sym::before{content:"→";position:absolute;left:0;right:0;text-align:center;top:-.46em;font-size:.8em}
+.feedback p{color:inherit;margin:.55em 0}
+.options-wide{grid-template-columns:minmax(0,1fr)}
+#content input{color:var(--ink);background:white;min-height:46px}
+.graph{max-width:550px;max-height:none}
+.graph text{font-size:16px;paint-order:stroke;stroke:#fdfbfe;stroke-width:3px;stroke-linejoin:round}
+.graph .axis-name{font-size:20px;font-weight:700}
+.graph .point-name{fill:#971852;font-weight:700}
+@media(max-width:600px){.fields{gap:9px}.fields label{min-width:0}.fields input[type=text]{width:76px;padding:8px}.question{overflow-wrap:anywhere}}
+
+.point-yes{color:#21743f;font-weight:700}
+.point-no{color:#a52538;font-weight:700}
+.contradiction{font-size:1.25em;margin-inline-start:.3em}
+.vector-entry,.point-entry{display:flex;align-items:center;gap:.25em}
+.vector-entry .vec{gap:5px}
+.point-entries{display:grid;gap:10px;justify-items:start}
+#content .vector-entry input,#content .point-entry input{width:clamp(42px,12vw,68px);text-align:center;padding:7px 3px}
+.relation-sketches,.relation-legend{--direction:#ae4a08;--normal:#ac1e35}
+.relation-sketches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.relation-sketches figure{margin:0;border:1px solid var(--line);border-radius:12px;background:#fdfbfe;overflow:hidden}
+.relation-sketches figcaption{padding:10px 12px 0;font-weight:700}
+.relation-graph{display:block;width:100%;height:auto}
+.relation-graph text{font:italic 700 17px Georgia,serif;fill:var(--ink)}
+.relation-graph .direction{fill:var(--direction)}
+.relation-graph .normal{fill:var(--normal)}
+.relation-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem}
+.relation-legend .direction{color:var(--direction)}
+.relation-legend .normal{color:var(--normal)}
+@media(max-width:560px){.relation-sketches{grid-template-columns:1fr}}
+
+[hidden]{display:none!important}
+.question{line-height:1.55}
+.task-data{background:#f8f5fa;border-radius:12px;padding:12px 15px;margin-bottom:12px;font-size:.95em}
+.feedback.success{background:#e2f5e5;color:#164b2b}
+.next-task{margin-top:12px}
+#answer-form label{margin-bottom:8px}
+#answer-form input{width:125px}
+.probability-table{table-layout:fixed;font-size:clamp(14px,2.4vw,18px)}
+.probability-table th,.probability-table td{padding:9px 2px}
+.probability-table tbody tr:last-child{background:#f8f5fa}
+.tree{position:relative;max-width:480px;height:256px;background:#fcf9fc;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;font-size:16px}
+.tree-edge{position:absolute;inset:0;background:#78657e}
+.tree-probability,.tree-node,.tree-result{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.15}
+.tree-result{font-weight:700}
+.tree-probability .fraction{margin:0}
+.tree-node{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d5c4d2;border-radius:50%;background:#fff;font-weight:700}
+.tree-node.ball{border-color:var(--ball-outline);background:var(--ball-fill);color:#282137}
+.tree-root{width:9px;height:9px;border:0;background:#78657e}
+@media(min-width:1001px){.intro p{max-width:55%}}
+@media(max-width:600px){.tree{font-size:14px}.probability-table{font-size:14px}}
+
+.parabola{display:block;width:100%;max-width:510px;height:auto;margin:8px 0 14px;background:#fcf9fc;border:1px solid var(--line);border-radius:12px}
+#answer-form input{min-height:44px}
+.conversion-option{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:1.4em;row-gap:.3em}
+.calculation{margin:.35em 0;border-spacing:0;font-variant-numeric:tabular-nums}
+.calculation td{padding:.12em .65em .12em 0}
+.calculation .operation{border-left:1px solid currentColor;padding-left:.65em}
+</style><body><header><div class="brand"><span class="brand-icon" aria-hidden="true">π</span><span>Mathewerkstatt</span></div><span>LERNAPPS FÜR MATHEMATIK</span></header><main><section class="intro"><div class="eyebrow">ARBEITSBLATT 3_2</div><h1>Parabelwerkstatt</h1><p>Wechsle zwischen Produktform, Scheitelpunktsform und Normalform.</p><div class="formula">a(x − x₁)(x − x₂)</div></section><div class="layout"><aside><h2>Deine Werkstatt</h2><div class="mobile-station"><span class="mobile-station-label" id="mobile-station-label">Übungsbereich auswählen</span><details id="mobile-station"><summary aria-labelledby="mobile-station-label mobile-current"><span id="mobile-current"></span><span class="station-check" id="mobile-current-check" aria-hidden="true" hidden>✓</span></summary><nav id="mobile-nav" aria-label="Übungsbereiche"></nav></details></div><nav id="nav" aria-label="Übungsbereiche"></nav><div class="progress"><span id="score"></span><progress id="bar" max="1" aria-label="Fortschritt über alle Übungsstationen" value="0"></progress><small>Richtig gelöste Aufgaben · auf diesem Gerät</small><button class="text" id="reset">Fortschritt zurücksetzen</button></div></aside><section class="workspace"><div class="topline"><span id="tag"></span><span id="count"></span></div><h2 id="title" tabindex="-1"></h2><p id="desc"></p><div id="content"></div><div class="station-hint"><div id="station-hint" role="status"></div><button id="next-station" type="button" hidden></button></div></section></div><footer>Passend zum Arbeitsblatt 3_2 „Verschiedene Formen der Funktionsgleichung“ · Dein Fortschritt wird im Browser gespeichert.</footer></main><script>
+const $ = id => document.getElementById(id);
+const names = ["Formen erkennen", "In Produktform umformen", "Schaubild und Produktform", "Faktor a bestimmen", "Wertetabelle lesen", "Positive Funktionswerte"];
+const descriptions = [
+  "Lies aus jeder Form die Information ab, die sie direkt zeigt.",
+  "Klammere aus und bestimme die Nullstellen.",
+  "Ordne einem Schaubild die passende Funktionsgleichung zu.",
+  "Nutze einen weiteren Punkt in der Produktform oder Scheitelpunktsform.",
+  "Grenze eine Nullstelle durch den Vorzeichenwechsel ein.",
+  "Entscheide, wo der Graph oberhalb der x-Achse liegt."
+];
+const required = [4, 3, 2, 2, 2, 2];
+const storageKey = "mathewerkstatt.parabelformen.3_2.v2";
+let counts = names.map(() => 0);
+try {
+  const previous = JSON.parse(localStorage.getItem("mathewerkstatt.parabelformen.3_2.v1"));
+  const saved = JSON.parse(localStorage.getItem(storageKey)) ??
+    (Array.isArray(previous) ? [...previous.slice(0,2), ...previous.slice(3)] : null);
+  counts = required.map((goal, i) => Number.isInteger(saved?.[i]) ? Math.max(0, Math.min(goal, saved[i])) : 0);
+} catch {}
+const drafts = names.map(() => null);
+const queues = names.map(() => []);
+const last = names.map(() => null);
+let mode = 0;
+
+const frac = (top, bottom) => '<span class="fraction"><span>' + top + '</span><span>' + bottom + '</span></span>';
+const pct = value => value + ' %';
+const choice = (question, hint, solution, answer, ...wrong) => ({question, hint, solution, answer, choices: [answer, ...wrong]});
+function shuffle(values) {
+  const copy = [...values];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+const fmt = value => String(value).replace('-', '−').replace('.', ',');
+const operand = value => value < 0 ? '('+fmt(value)+')' : fmt(value);
+const coefficient = a => a===1 ? '' : a===-1 ? '−' : fmt(a);
+const shifted = r => r===0 ? 'x' : 'x '+(r>0?'−':'+')+' '+fmt(Math.abs(r));
+const signed = value => value ? (value<0?' − ':' + ')+fmt(Math.abs(value)) : '';
+const factor = r => r===0 ? 'x' : '('+shifted(r)+')';
+const product = (a,r,s) => coefficient(a)+factor(r)+factor(s);
+const vertex = (a,h,k) => coefficient(a)+(h===0?'x':'('+shifted(h)+')')+'²'+signed(k);
+const normal = (a,b,c) => coefficient(a)+'x²'+(b?(b<0?' − ':' + ')+coefficient(Math.abs(b))+'x':'')+signed(c);
+const point = (name,x,y) => name+'('+fmt(x)+' | '+fmt(y)+')';
+const fn = expression => '<span class="math">f(x) = '+expression+'</span>';
+const card = html => '<div class="task-data">'+html+'</div>';
+const numeric = (question,hint,solution,answer,inputLabel) => ({question,hint,solution,answer,inputLabel});
+
+const data = [
+  [1,-2,2],[-1,-1,3],[2,-1,1],[1,-3,1],
+  [-2,0,2],[1,1,3],[-1,-3,-1],[2,-2,0]
+];
+
+const forms = data.map(([a,r,s],i)=>{
+  const h=(r+s)/2, k=a*(h-r)*(h-s), c=a*r*s;
+  if (i%3===0) {
+    const roots=(x,y)=>'x₁ = '+fmt(Math.min(x,y))+' und x₂ = '+fmt(Math.max(x,y));
+    const answer=roots(r,s);
+    const candidates=[roots(-r,-s),roots(-r,s),roots(r,-s),roots(r-1,s),roots(r,s+1)];
+    const distractors=[...new Set(candidates)].filter(value=>value!==answer).slice(0,2);
+    return choice(card(fn(product(a,r,s)))+'Welche Nullstellen hat f?',
+      'Setze jeden Faktor mit x gleich null: '+shifted(r)+' = 0 oder '+shifted(s)+' = 0.',
+      'Löse '+shifted(r)+' = 0 und '+shifted(s)+' = 0. So erhältst du '+answer+'.',
+      answer,...distractors);
+  }
+  if (i%3===1) {
+    const answer=point('S',h,k);
+    return choice(card(fn(vertex(a,h,k)))+'Welchen Scheitelpunkt hat die Parabel?',
+      'Der Term in der quadrierten Klammer muss für die x-Koordinate des Scheitels null sein.',
+      'Für x = '+fmt(h)+' wird der quadrierte Term null. Es bleibt f('+fmt(h)+') = '+fmt(k)+', also '+answer+'.',
+      answer,point('S',h===0?1:-h,k),point('S',h,k+1));
+  }
+  return choice(card(fn(normal(a,-a*(r+s),c)))+'Wo schneidet die Parabel die y-Achse?',
+    'Auf der y-Achse gilt x = 0.',
+    'Setze x = 0. Es bleibt f(0) = '+fmt(c)+', also '+point('P',0,c)+'.',
+    point('P',0,c),point('P',0,c===0?-1:-c),point('P',0,c+1));
+});
+
+const conversionData = [[1,3],[1,-4],[2,2],[2,-3],[-1,4],[-1,-2],[-2,1],[-2,-4]];
+const conversions = conversionData.map(([a,root])=>{
+  const answer=product(a,0,root);
+  const option=value=>'<span class="conversion-option">'+fn(product(a,0,value))+
+    '<span>Nullstellen: x<sub>1</sub> = 0, x<sub>2</sub> = '+fmt(value)+'</span></span>';
+  return choice(card(fn(normal(a,-a*root,0)))+'Welche Produktform und welche Nullstellen passen?',
+    'Klammere den gemeinsamen Faktor mit x aus und setze jeden Faktor gleich null.',
+    fn(answer)+'. Aus x = 0 oder '+shifted(root)+' = 0 folgen die Nullstellen 0 und '+fmt(root)+'.',
+    option(root),option(-root),option(root+1));
+});
+
+function plot(a,r,s) {
+  const scale=27,ox=177,oy=134;
+  const X=x=>ox+scale*x,Y=y=>oy-scale*y;
+  const values=Array.from({length:161},(_,i)=>-6+i*.075);
+  const path=values.map((x,i)=>(i?'L':'M')+X(x).toFixed(2)+' '+Y(a*(x-r)*(x-s)).toFixed(2)).join(' ');
+  const ticks=Array.from({length:11},(_,i)=>i-5);
+  const grid=ticks.map(n=>'<path d="M'+X(n)+' 12V253 M16 '+Y(n)+'H338"/>').join('');
+  const labels=ticks.filter(n=>n).map(n=>'<text x="'+X(n)+'" y="150" text-anchor="middle">'+fmt(n)+'</text>'+
+    (Math.abs(n)<5?'<text x="169" y="'+(Y(n)+4)+'" text-anchor="end">'+fmt(n)+'</text>':'')).join('');
+  const sign=a>0?-1:1;
+  const labelX=(r+s)/2+.75, labelY=a*(labelX-r)*(labelX-s);
+  return '<svg class="parabola" viewBox="0 0 354 266" role="img" aria-label="Schaubild einer quadratischen Funktion im Koordinatensystem">'+
+    '<defs><clipPath id="parabola-frame"><rect x="16" y="12" width="322" height="241"/></clipPath></defs>'+
+    '<g clip-path="url(#parabola-frame)"><g fill="none" stroke="#cbc4ce" stroke-width=".8">'+grid+'</g>'+
+    '<path d="'+path+'" fill="none" stroke="#ae226b" stroke-width="2.4"/>'+
+    '<text x="'+(X(labelX)+6)+'" y="'+(Y(labelY)+sign*10)+'" fill="#971852" font-size="15">f</text></g>'+
+    '<path d="M16 134H338m-7 -4 7 4 -7 4 M177 253V12m-4 7 4 -7 4 7" fill="none" stroke="#282137"/>'+
+    '<g fill="#282137" font-size="11">'+labels+'<text x="336" y="150">x</text><text x="163" y="18">y</text></g></svg>';
+}
+const graphTasks=data.map(([a,r,s])=>{
+  const h=(r+s)/2,k=a*(h-r)*(h-s);
+  const answer=product(a,r,s);
+  return choice(plot(a,r,s)+'Welche Produktform passt zum Schaubild?',
+    'Lies zuerst die Nullstellen ab. Prüfe dann am Scheitelpunkt den Faktor a.',
+    'Der Graph schneidet die x-Achse bei '+fmt(r)+' und '+fmt(s)+'. Mit '+point('S',h,k)+
+    ' erhältst du '+fmt(k)+' = a · '+operand(h-r)+' · '+operand(h-s)+', also a = '+fmt(a)+'. Damit gilt '+fn(answer)+'.',
+    fn(answer),fn(product(-a,r,s)),fn(product(a,r-1,s)));
+});
+const factorTasks=data.map(([a,r,s],i)=>{
+  const h=(r+s)/2,k=a*(h-r)*(h-s),x=h,y=k;
+  const useVertex=i%2===1;
+  const px=useVertex?h+1:x,py=useVertex?k+a:y;
+  const form=useVertex?'a · '+(h===0?'x':'('+shifted(h)+')')+'²'+signed(k):'a · '+factor(r)+factor(s);
+  const givens=useVertex?'Der Scheitelpunkt ist '+point('S',h,k)+'.':'Die Nullstellen sind '+fmt(r)+' und '+fmt(s)+'.';
+  const value = fmt(py);
+  const multiplier = (px-r)*(px-s);
+  const rows = useVertex ? [
+    [value+' = a · ('+fmt(px)+signed(-h)+')²'+signed(k),'vereinfachen'],
+    [value+' = a'+signed(k),signed(-k).trim()],
+    ['a = '+fmt(a)]
+  ] : [
+    [value+' = a · '+operand(px-r)+' · '+operand(px-s),'vereinfachen'],
+    [value+' = '+fmt(multiplier)+' · a',multiplier===1?'':': '+operand(multiplier)],
+    ['a = '+fmt(a)]
+  ];
+  const solution = 'Setze die Koordinaten von P ein.'+
+    '<table class="calculation" aria-label="Rechenweg"><tbody>'+rows.map(([equation,operation])=>
+      '<tr><td>'+equation+'</td><td'+(operation?' class="operation"':'')+'>'+(operation||'')+'</td></tr>'
+    ).join('')+'</tbody></table>';
+  return numeric(card(givens+' Der Graph geht außerdem durch '+point('P',px,py)+'.<br>'+fn(form))+
+    'Wie groß ist a?','Setze die Koordinaten von P für x und f(x) ein.',solution,a,'Wert für a');
+});
+
+const tableData=[[2,1], [3,1], [5,-1], [6,-1], [7,1], [8,1]];
+const tables=tableData.map(([n,direction])=>{
+  const root=Math.sqrt(n)*direction;
+  const start=Math.floor(root*10)/10;
+  const xs=[start-.1,start,start+.1,start+.2].map(x=>Number(x.toFixed(1)));
+  const f=x=>Number((x*x-n).toFixed(2));
+  const table='<table class="value-table probability-table" aria-label="Wertetabelle"><tbody>'+
+    '<tr><th scope="row">x</th>'+xs.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>'+
+    '<tr><th scope="row">f(x)</th>'+xs.map(x=>'<td>'+fmt(f(x))+'</td>').join('')+'</tr></tbody></table>';
+  const closest=Number(root.toFixed(1));
+  return choice(card(fn('x² − '+n))+table+'Zwischen welchen Tabellenwerten für x liegt die '+(direction>0?'positive':'negative')+' Nullstelle?',
+    'Suche die Nachbarwerte, zwischen denen das Vorzeichen von f(x) wechselt.',
+    'Bei x = '+fmt(xs[1])+' ist f(x) = '+fmt(f(xs[1]))+' und bei x = '+fmt(xs[2])+' ist f(x) = '+fmt(f(xs[2]))+
+    '. Dazwischen liegt die Nullstelle. Auf eine Nachkommastelle gerundet ist sie '+fmt(closest)+'.',
+    fmt(xs[1])+' und '+fmt(xs[2]),fmt(xs[0])+' und '+fmt(xs[1]),fmt(xs[2])+' und '+fmt(xs[3]));
+});
+
+function signTask([a,r,s], useIntervals) {
+  const lower=fmt(r), upper=fmt(s);
+  const inside=useIntervals ? 'x ∈ ]'+lower+'; '+upper+'[' : lower+' &lt; x &lt; '+upper;
+  const outside=useIntervals ? 'x ∈ ]−∞; '+lower+'[ oder x ∈ ]'+upper+'; ∞[' : 'x &lt; '+lower+' oder x &gt; '+upper;
+  const withRoots=useIntervals
+    ? (a>0 ? 'x ∈ ]−∞; '+lower+'] oder x ∈ ['+upper+'; ∞[' : 'x ∈ ['+lower+'; '+upper+']')
+    : 'x = '+lower+' oder x = '+upper;
+  const answer=a>0?outside:inside;
+  return choice(card(fn(product(a,r,s)))+'In welchen Bereichen gilt f(x) &gt; 0?'+
+    (useIntervals?' Wähle die passende Intervallschreibweise.':' Wähle die passenden Ungleichungen.'),
+    'Suche in der Skizze die Bereiche oberhalb der x-Achse.'+plot(a,r,s),
+    'Die Parabel ist nach '+(a>0?'oben':'unten')+' geöffnet und liegt '+(a>0?'außerhalb':'zwischen')+
+    ' der Nullstellen oberhalb der x-Achse. Die Nullstellen selbst gehören bei f(x) &gt; 0 nicht dazu.<br>'+
+    answer+'.',
+    answer,a>0?inside:outside,withRoots);
+}
+const banks=[forms,conversions,graphTasks,factorTasks,tables,data];
+function fresh(i) {
+  if (!queues[i].length) {
+    queues[i]=shuffle(banks[i]);
+    if (queues[i][0]===last[i]) queues[i].push(queues[i].shift());
+  }
+  const useIntervals=queues[i].length%2===1;
+  const item=queues[i].shift();
+  last[i]=item;
+  const task=i===5 ? signTask(item,useIntervals) : {...item};
+  if (task.choices) {
+    task.choices=shuffle(task.choices);
+    task.answer=task.choices.indexOf(task.answer);
+  }
+  return {task,selected:-1,value:"",checked:"",showTip:false,revealed:false,solved:false};
+}
+const current = () => drafts[mode];
+const number = i => String(i+1).padStart(2,"0");
+const checkmark = '<span class="station-check" aria-hidden="true">✓</span>';
+const totalRequired = required.reduce((sum, goal) => sum+goal,0);
+
+function save() {
+  try { localStorage.setItem(storageKey,JSON.stringify(counts)); } catch {}
+}
+function progress() {
+  const completed = counts.filter((value,i) => value>=required[i]).length;
+  const total = counts.reduce((sum,value,i) => sum+Math.min(value,required[i]),0);
+  $("bar").max = totalRequired;
+  $("bar").value = total;
+  $("score").textContent = completed+" von "+names.length+" Stationen abgeschlossen";
+  $("count").textContent = Math.min(counts[mode],required[mode])+" / "+required[mode]+" selbstständig gelöst";
+  const complete = counts[mode]>=required[mode];
+  $("station-hint").textContent = complete ?
+    (mode+1 < names.length ? "Station abgeschlossen. Du kannst zur nächsten Station wechseln." : "Du hast diese Station abgeschlossen.") : "";
+  $("next-station").hidden = !complete || mode+1 >= names.length;
+  $("next-station").textContent = names[mode+1] || "";
+  for (const nav of [$("nav"),$("mobile-nav")]) {
+    [...nav.children].forEach((button,i) => {
+      const done = counts[i]>=required[i];
+      button.classList.toggle("active",i===mode);
+      if (i===mode) button.setAttribute("aria-current","step");
+      else button.removeAttribute("aria-current");
+      button.innerHTML = number(i)+"&ensp;"+names[i]+(done ? checkmark : "");
+      button.setAttribute("aria-label",number(i)+" "+names[i]+(done ? ", abgeschlossen" : ""));
+    });
+  }
+  $("mobile-current-check").hidden = !complete;
+  $("mobile-current").textContent = number(mode)+" "+names[mode];
+  $("mobile-station").querySelector("summary").setAttribute("aria-label",
+    "Übungsbereich auswählen, "+number(mode)+" "+names[mode]+(complete ? ", abgeschlossen" : ""));
+}
+function parseValue(input) {
+  const value = input.trim().replace(/−/g,"-").replace(/,/g,".");
+  if (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)) return Number(value);
+  const ratio = value.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+  return ratio && Number(ratio[2]) ? Number(ratio[1])/Number(ratio[2]) : NaN;
+}
+function feedback() {
+  const state = current();
+  const status = $("feedback");
+  const finished = state.solved || state.revealed;
+  status.classList.toggle("bad", !finished && Boolean(state.checked));
+  status.classList.toggle("success", state.solved);
+  $("tip").innerHTML = state.showTip && !finished ? "<strong>Tipp</strong><br>"+state.task.hint : "";
+  if (finished) {
+    status.innerHTML = (state.solved ? "<strong>✓ Richtig gelöst!</strong>" : "<strong>Lösungsweg</strong>")+
+      "<div>"+state.task.solution+"</div>"+
+      (state.revealed ? "<div>Diese Aufgabe zählt nicht zum Fortschritt.</div>" : "");
+  } else {
+    status.textContent = state.checked === "wrong" ? "Noch nicht richtig. Versuche es erneut." :
+      state.checked === "incomplete" ? (state.task.choices ? "Wähle zuerst eine Antwort aus." :
+        "Gib eine Zahl ein.") : "";
+  }
+  $("actions").hidden = finished;
+  $("next-task").hidden = !finished;
+  $("tip-button").setAttribute("aria-expanded", String(state.showTip));
+  $("content").querySelectorAll("[data-choice]").forEach(button => button.disabled = finished);
+  if ($("answer")) $("answer").readOnly = finished;
+}
+
+function renderTask() {
+  const state = current(), task = state.task;
+  const input = task.choices ?
+    '<div role="group" aria-label="Antwortmöglichkeiten" class="choices options-wide">'+task.choices.map((item,i) =>
+      '<button type="button" aria-pressed="'+(i===state.selected)+'" data-choice="'+i+'">'+item+'</button>').join("")+'</div>' :
+    '<form id="answer-form"><label for="answer">'+task.inputLabel+'</label>'+
+    '<input type="text" inputmode="text" id="answer" autocomplete="off" spellcheck="false"></form>';
+  $("content").innerHTML = '<div class="question" id="question" tabindex="-1">'+task.question+'</div>'+input+
+    '<div class="actions" id="actions"><button class="primary" id="check" type="button">Prüfe</button>'+
+    '<button id="tip-button" aria-controls="tip" type="button">Tipp</button><button id="show" type="button">Lösung zeigen</button>'+
+    '<button id="new" type="button">Neue Übungsaufgabe</button></div>'+
+    '<div class="feedback" id="tip" role="status"></div><div class="feedback" id="feedback" role="status" tabindex="-1"></div>'+
+    '<button class="primary next-task" id="next-task" type="button" hidden>Nächste Aufgabe</button>';
+  const buttons = [...$("content").querySelectorAll("[data-choice]")];
+  buttons.forEach((button,i) => button.onclick = () => {
+    state.selected = i;
+    state.checked = "";
+    buttons.forEach((item,j) => item.setAttribute("aria-pressed", String(i===j)));
+    feedback();
+  });
+  const field = $("answer");
+  if (field) {
+    field.value = state.value;
+    field.oninput = () => {
+      state.value = field.value;
+      state.checked = "";
+      feedback();
+    };
+    $("answer-form").onsubmit = event => {
+      event.preventDefault();
+      if (!state.solved && !state.revealed) $("check").click();
+    };
+  }
+  $("check").onclick = () => {
+    if (state.solved || state.revealed) return;
+    const percent = state.value.trim().endsWith("%");
+    const value = parseValue(state.value.trim().replace(/%$/, "")) / (percent ? 100 : 1);
+    const incomplete = task.choices ? state.selected < 0 : !Number.isFinite(value);
+    const correct = !incomplete && (task.choices ? state.selected === task.answer : Math.abs(value-task.answer) < 1e-10);
+    state.checked = incomplete ? "incomplete" : correct ? "" : "wrong";
+    if (correct) {
+      state.solved = true;
+      counts[mode] = Math.min(counts[mode] + 1, required[mode]);
+      save();
+      progress();
+    }
+    feedback();
+    $("feedback").focus();
+  };
+  $("tip-button").onclick = () => {
+    state.showTip = !state.showTip;
+    feedback();
+  };
+  $("show").onclick = () => {
+    state.revealed = true;
+    feedback();
+    $("feedback").focus();
+  };
+  $("new").onclick = $("next-task").onclick = () => {
+    drafts[mode] = fresh(mode);
+    renderTask();
+    $("question").focus();
+  };
+  feedback();
+}
+function openStation(i, focus = true) {
+  mode = i;
+  drafts[i] ??= fresh(i);
+  $("mobile-station").open = false;
+  $("tag").textContent = "ÜBUNGSSTATION "+number(i);
+  $("title").textContent = names[i];
+  $("desc").textContent = descriptions[i];
+  renderTask();
+  progress();
+  if (focus) $("title").focus();
+}
+for (const nav of [$("nav"), $("mobile-nav")]) {
+  names.forEach((_,i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.mode = i;
+    button.onclick = () => openStation(i);
+    nav.append(button);
+  });
+}
+$("next-station").onclick = () => openStation(mode+1);
+$("reset").onclick = () => {
+  if (!confirm("Möchtest du den Fortschritt in allen Stationen zurücksetzen?")) return;
+  counts.fill(0);
+  drafts.fill(null);
+  queues.forEach(queue => queue.length = 0);
+  save();
+  openStation(mode);
+};
+openStation(0,false);
+</script></body></html>
